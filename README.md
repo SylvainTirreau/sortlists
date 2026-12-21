@@ -5,6 +5,17 @@ induisant par transitivité les réponses pour réduire le nombre de questions p
 
 Le code source de l'application se trouve dans `workshop/webapp`.
 
+## Documentation
+
+La vision de l'application et la documentation complète sont reprises en Markdown
+dans `docs/` :
+
+- [`docs/vision.md`](docs/vision.md) : l'application telle qu'elle doit être au
+  final, et le projet d'espace utilisateurs et de portail d'outils.
+- [`docs/documentation.md`](docs/documentation.md) : documentation complète :
+  utilisation, algorithme, exemples d'utilisation, développement, évolutions
+  prévues.
+
 ## Cloner le dépôt
 
 ```bash
