@@ -102,7 +102,7 @@ est demandé de sauvegarder les modifications ou non.
 
 À tout moment vous pouvez sauvegarder vos listes en cliquant sur Fichier >
 Enregistrer ou en appuyant sur Ctrl+S. Vous rechargez vos listes via le menu
-Fichier > Ouvrir ou Ctrl+O. Les fichiers de liste (format `.prtz`) sont enregistrés
+Fichier > Ouvrir ou Ctrl+O. Les fichiers de liste (format `*.prtz`) sont enregistrés
 sur vos propres supports.
 
 ## Comment ça marche ?
@@ -292,7 +292,7 @@ au noir étant une couleur vive, le jaune a semblé être le plus approprié.
 ## Confidentialité
 
 - L'application ne conserve elle-même aucune donnée et n'en transmet aucune.
-- Vos fichiers de liste (format `.prtz`) sont enregistrés uniquement sur vos
+- Vos fichiers de liste (format `*.prtz`) sont enregistrés uniquement sur vos
   propres supports (disques durs, clés USB, pièces jointes de mail, etc.).
 - La seule communication avec le serveur concerne la vérification d'une mise à
   jour ; votre IP n'est pas récupérée pendant la procédure.
