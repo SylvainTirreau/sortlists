@@ -67,7 +67,7 @@ export class Main {
         let firstNumber = this.questionStep;
         let secondNumber = this.questionStep + this.questionIter;
         for (let number of range(this.questionStep, Object.keys(this.list).length, this.questionIter)) {
-            let couple = [firstNumber, secondNumber];
+            let couple: any[] = [firstNumber, secondNumber];
             if (!this.isPairComputed(couple[0], couple[1]) && secondNumber <= Object.keys(this.list).length) this.couplesToCompute.push(couple);
             firstNumber = secondNumber;
             secondNumber = secondNumber + this.questionIter;
