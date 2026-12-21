@@ -2,12 +2,33 @@ import {elements as elementsNewList} from "./dom";
 import {Main as computeList} from "../computeList/main";
 import {showScreen} from "../commons/utils";
 
+/**
+ * Les écouteurs sont enregistrés une seule fois : la classe est instanciée à
+ * chaque clic sur "nouvelle liste" et un ré-enregistrement cumulait les
+ * gestionnaires (le dblclick s'auto-annulait dès la deuxième ouverture).
+ */
+let listenersRegistered = false;
+
 export class Main {
 
     constructor() {
+        this.resetNewList();
+        if (!listenersRegistered) {
+            this.eventListenerTextarea();
+            this.eventListenerCancelBtn();
+            listenersRegistered = true;
+        }
+    }
+
+    /**
+     * Remet la zone de saisie dans son état initial (comme dans le HTML :
+     * inactive, lecture seule, bouton de calcul désactivé).
+     */
+    resetNewList = () => {
         (<HTMLTextAreaElement>elementsNewList.newList).value = "";
-        this.eventListenerTextarea();
-        this.eventListenerCancelBtn();
+        (<HTMLTextAreaElement>elementsNewList.newList).readOnly = true;
+        elementsNewList.newList.classList.add('inactive');
+        (<HTMLButtonElement>elementsNewList.btnComputeList).disabled = true;
     }
 
     eventListenerCancelBtn = () => {
