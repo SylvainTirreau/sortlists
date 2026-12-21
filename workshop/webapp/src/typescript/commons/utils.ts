@@ -1,13 +1,26 @@
 import {elements as elementsHeader} from "../header/dom";
-import {elements as elementsNewList} from "../newList/dom";
 
-export const getAllPairs = (array: string[]) => {
+/**
+ * Toutes les paires possibles de la liste, chaque paire une seule fois :
+ * x avant y dans l'ordre de la liste, jamais y_x en plus de x_y.
+ */
+export const getAllPairs = (array: string[]): [string, string][] => {
+    let pairs: [string, string][] = [];
+    for (let i = 0; i < array.length; i++) {
+        for (let j = i + 1; j < array.length; j++) {
+            pairs.push([array[i], array[j]]);
+        }
+    }
+    return pairs;
+}
 
-    return array.flatMap((x) => {
-        return array.flatMap((y) => {
-            return (x != y) ? [[x, y]] : []
-        });
-    });
+/**
+ * Clé canonique d'une paire d'éléments (identifiants numériques) : toujours
+ * orientée "plus petit_plus grand", pour qu'une paire n'ait qu'une seule clé
+ * quel que soit le sens dans lequel elle a été résolue.
+ */
+export const getPairKey = (first: string, second: string) => {
+    return (parseInt(first, 10) < parseInt(second, 10)) ? first + "_" + second : second + "_" + first;
 }
 
 export const toTime = (seconds: any) => {
@@ -15,13 +28,6 @@ export const toTime = (seconds: any) => {
     date.setSeconds(seconds);
     let result = date.toISOString().substring(11, 19).split(':');
     return result[0] + 'h ' + result[1] + "mn " + result[2] + "s";
-}
-
-export const arrayNotInInArray = (arr: [string, string][], item: [string, string]) => {
-    let item_as_string = JSON.stringify(item);
-    let array_as_string = JSON.stringify(arr);
-
-    return (array_as_string.indexOf(item_as_string) == -1);
 }
 
 export function* range(start: number = 0, end: number = null, step: number = 1) {

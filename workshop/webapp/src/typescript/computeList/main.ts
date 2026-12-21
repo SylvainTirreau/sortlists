@@ -1,6 +1,6 @@
 import {elements as elementsComputeList} from "./dom";
-import {createButton, createDiv, createParagraph, createSpan} from "../commons/dom";
-import {getAllPairs, arrayNotInInArray, toTime, range} from "../commons/utils";
+import {createButton, createDiv, createParagraph} from "../commons/dom";
+import {getAllPairs, getPairKey, toTime, range} from "../commons/utils";
 import {loadTexts} from "../lang/main";
 
 export class Main {
@@ -8,10 +8,8 @@ export class Main {
     questionStep: number;
     questionIter: number;
     couplesToCompute: any[];
-    pairsComputed: string[];
-    pairsTransitivityApplied: string[];
+    pairsComputed: { [index: string]: boolean };
     pairSequences: [string, string][];
-    finalSequences: any[];
     timeleft: string;
     allPairs: string[];
     results: { [index: string]: number };
@@ -22,11 +20,9 @@ export class Main {
 
     constructor(list: {}) {
         this.list = list;
-        this.pairsComputed = [];
-        this.pairsTransitivityApplied = [];
+        this.pairsComputed = {};
         this.couplesToCompute = [];
         this.pairSequences = [];
-        this.finalSequences = [];
         this.allPairs = [];
         this.questionStep = 1;
         this.questionIter = 1;
@@ -45,9 +41,25 @@ export class Main {
     generateAllPairs() {
         let combinations = getAllPairs(Object.keys(this.list));
         for (let pair of combinations) {
-            let key = pair.join('_');
-            this.allPairs.push(key);
+            this.allPairs.push(pair.join('_'));
         }
+    }
+
+    /**
+     * Une paire est "calculée" quand elle est résolue : soit par une réponse directe,
+     * soit par transitivité. La clé est canonique (voir getPairKey) : une paire n'a
+     * qu'une seule entrée, quel que soit le sens dans lequel elle a été résolue.
+     */
+    isPairComputed = (first: string, second: string) => {
+        return this.pairsComputed[getPairKey(first, second)] === true;
+    }
+
+    markPairComputed = (first: string, second: string) => {
+        this.pairsComputed[getPairKey(first, second)] = true;
+    }
+
+    getPairsComputedCount = () => {
+        return Object.keys(this.pairsComputed).length;
     }
 
     computeCouples = () => {
@@ -56,7 +68,7 @@ export class Main {
         let secondNumber = this.questionStep + this.questionIter;
         for (let number of range(this.questionStep, Object.keys(this.list).length, this.questionIter)) {
             let couple = [firstNumber, secondNumber];
-            if (this.pairsComputed.indexOf(couple.join('_')) == -1 && secondNumber <= Object.keys(this.list).length) this.couplesToCompute.push(couple);
+            if (!this.isPairComputed(couple[0], couple[1]) && secondNumber <= Object.keys(this.list).length) this.couplesToCompute.push(couple);
             firstNumber = secondNumber;
             secondNumber = secondNumber + this.questionIter;
         }
@@ -79,14 +91,14 @@ export class Main {
     }
 
     initProgressBar = () => {
-        (<HTMLProgressElement>elementsComputeList.progressBar).max = this.allPairs.length / 2;
+        (<HTMLProgressElement>elementsComputeList.progressBar).max = this.allPairs.length;
     }
 
     setProgressValue = (last: boolean = false) => {
         if (last) {
-            (<HTMLProgressElement>elementsComputeList.progressBar).value = this.allPairs.length / 2;
+            (<HTMLProgressElement>elementsComputeList.progressBar).value = this.allPairs.length;
         } else {
-            (<HTMLProgressElement>elementsComputeList.progressBar).value = this.pairsComputed.length / 2;
+            (<HTMLProgressElement>elementsComputeList.progressBar).value = this.getPairsComputedCount();
         }
     }
 
@@ -115,7 +127,6 @@ export class Main {
                 (i == 1) ? showHiddenClass = 'show' : showHiddenClass = 'hidden';
                 let wrapperId = "btn-wrapper-" + i.toString();
                 let coupleId = couple.join('_');
-                let twinId = [couple[1], couple[0]].join('_');
                 let wrapper = createDiv(wrapperId, ["btn-wrapper", "d-flex", "flex-column", showHiddenClass]);
                 let wrapperBtn1 = createDiv(null, ["d-flex", "justify-content-center"]);
                 let wrapperBtn2 = createDiv(null, ["d-flex", "justify-content-center"]);
@@ -146,10 +157,11 @@ export class Main {
                 i += 1;
             }
         } else {
-            if (this.allPairs.filter(n => !this.pairsComputed.includes(n)).length / 2 == 0) {
+            let pairsLeft = this.allPairs.length - this.getPairsComputedCount();
+            if (pairsLeft == 0) {
                 this.computePriorities();
             } else {
-                console.error("Il ne devrait pas rester des paires non calculées. Or, il en reste", this.allPairs.filter(n => !this.pairsComputed.includes(n)).length / 2);
+                console.error("Il ne devrait pas rester des paires non calculées. Or, il en reste", pairsLeft);
             }
         }
     }
@@ -167,8 +179,7 @@ export class Main {
     }
 
     computeTimeLeft = () => {
-        // Todo: remplacer le includes par indexof : ça ne fonctionne pas sous IE.
-        let couplesLeftSize = this.allPairs.filter(n => !this.pairsComputed.includes(n)).length / 2;
+        let couplesLeftSize = this.allPairs.length - this.getPairsComputedCount();
         let seconds = couplesLeftSize * 5;
         if (this.firstComputing) {
             this.startDate = new Date();
@@ -203,67 +214,72 @@ export class Main {
     computeChoiceAndLoadNext = (btn: any) => {
         let recordChoice = new Promise((resolve, reject) => {
             let couple = btn.dataset.couple.split('_');
-            let twinId = [couple[1], couple[0]].join('_');
-            this.recordChoice(btn.dataset.couple, twinId, btn.dataset.id);
+            this.recordChoice(couple[0], couple[1], btn.dataset.id);
             resolve("Couples generated.");
             reject("Couples not generated.");
         })
 
         recordChoice
             .then(() => {
-                (parseInt(btn.dataset.iter) <= this.couplesToCompute.length - 1) ? this.showNextCouple(btn) : this.computeAndLoadNextStep();
+                this.applyTransitivity();
             })
             .then(() => {
-                if (parseInt(btn.dataset.iter) <= this.couplesToCompute.length - 1) {
-                    this.applyTransitivity();
-                }
+                return this.showNextUnresolvedCouple(parseInt(btn.dataset.iter));
             })
-            .then(() => {
-                if (parseInt(btn.dataset.iter) <= this.couplesToCompute.length - 1) {
+            .then((hasNext: boolean) => {
+                if (hasNext) {
                     this.setProgressValue();
-                }
-            })
-            .then(() => {
-                if (parseInt(btn.dataset.iter) <= this.couplesToCompute.length - 1) {
                     this.computeAndWriteTimeLeft();
                 }
             })
     }
 
-    recordChoice = (coupleId: string, twinId: string, winner: string) => {
-        let arrayCouple = coupleId.split('_');
-        (arrayCouple[0] == winner) ? this.pairSequences.push([arrayCouple[0], arrayCouple[1]]) : this.pairSequences.push([arrayCouple[1], arrayCouple[0]]);
-        if (this.pairsComputed.indexOf(coupleId) == -1) this.pairsComputed.push(coupleId);
-        if (this.pairsComputed.indexOf(twinId) == -1) this.pairsComputed.push(twinId);
+    /**
+     * Enregistre la réponse directe. Si la paire a déjà été résolue entre-temps
+     * (bouton obsolète : la transitivité a déduit la réponse depuis les réponses
+     * précédentes), la réponse est ignorée : une paire n'est résolue qu'une fois.
+     */
+    recordChoice = (first: string, second: string, winner: string) => {
+        if (this.isPairComputed(first, second)) return;
+        (first == winner) ? this.pairSequences.push([first, second]) : this.pairSequences.push([second, first]);
+        this.markPairComputed(first, second);
     }
 
-    showNextCouple(btn: any) {
-        let currentIteration = parseInt(btn.dataset.iter);
-        let nextElementIteration = currentIteration + 1;
-        let currentElement = document.getElementById("btn-wrapper-" + currentIteration.toString());
-        let nextElement = document.getElementById("btn-wrapper-" + nextElementIteration.toString());
+    /**
+     * Passe au prochain couple du lot dont la réponse n'est pas déjà déduite par
+     * transitivité : une question déjà déduite n'est jamais posée. Les questions
+     * suivantes résolues entre-temps sont aussi sautées. Retourne false quand le
+     * lot est épuisé.
+     */
+    showNextUnresolvedCouple = (currentIter: number) => {
+        let currentElement = document.getElementById("btn-wrapper-" + currentIter.toString());
         currentElement.classList.remove('show');
         currentElement.classList.add('hidden');
-        nextElement.classList.remove('hidden');
-        nextElement.classList.add('show');
+        for (let i = currentIter + 1; i <= this.couplesToCompute.length; i++) {
+            let couple = this.couplesToCompute[i - 1];
+            if (!this.isPairComputed(couple[0], couple[1])) {
+                let nextElement = document.getElementById("btn-wrapper-" + i.toString());
+                nextElement.classList.remove('hidden');
+                nextElement.classList.add('show');
+                return true;
+            }
+        }
+        this.computeAndLoadNextStep();
+        return false;
     }
 
     computeAndLoadNextStep = () => {
-        let applyTransitivity = new Promise((resolve, reject) => {
-            this.applyTransitivity();
-            resolve("Couples generated.");
-            reject("Couples not generated.");
-        })
-
-        applyTransitivity.then(() => {
-            this.initQuestions();
-        })
+        this.initQuestions();
     }
 
+    /**
+     * Une transitivité est applicable s'il existe X > M et M > Y dont la paire
+     * X/Y n'est pas encore résolue.
+     */
     hasTransitivity = () => {
         for (let currentSequence of this.pairSequences) {
             for (let sequence of this.pairSequences) {
-                if (sequence != currentSequence && currentSequence[1] == sequence[0] && arrayNotInInArray(this.pairSequences, [currentSequence[0], sequence[1]])) {
+                if (sequence != currentSequence && currentSequence[1] == sequence[0] && !this.isPairComputed(currentSequence[0], sequence[1])) {
                     return true;
                 }
             }
@@ -271,22 +287,30 @@ export class Main {
         return false;
     }
 
+    /**
+     * Si X > M et M > Y, alors X > Y : on marque la paire comme résolue et on
+     * ajoute la flèche déduite. La déduction n'est jamais appliquée à une paire
+     * déjà résolue : la réponse directe (ou une déduction antérieure) prime sur
+     * la déduction. C'est ce qui garantit qu'une paire n'a jamais deux flèches
+     * contradictoires, donc que le classement final reste un ordre total et que
+     * les scores finaux ne peuvent pas être identiques.
+     */
     computeTransitiveElements = (currentSequence: string[]) => {
         for (let sequence of this.pairSequences) {
             if (sequence != currentSequence && currentSequence[1] == sequence[0]) {
-                let coupleId = currentSequence[0] + "_" + sequence[1];
-                let twinId = sequence[1] + "_" + currentSequence[0];
-                if (this.pairsComputed.indexOf(coupleId) == -1) this.pairsComputed.push(coupleId);
-                if (this.pairsComputed.indexOf(twinId) == -1) this.pairsComputed.push(twinId);
-                if (arrayNotInInArray(this.pairSequences, [currentSequence[0], sequence[1]])) this.pairSequences.push([currentSequence[0], sequence[1]]);
-                //DEBUG console.log("transitivité applicable sur", currentSequence, "et", sequence, "qui donne", currentSequence[0], ">", sequence[1]);
+                let first = currentSequence[0];
+                let last = sequence[1];
+                if (!this.isPairComputed(first, last)) {
+                    this.markPairComputed(first, last);
+                    this.pairSequences.push([first, last]);
+                }
             }
         }
     }
 
     applyTransitivity = () => {
         if (this.hasTransitivity()) {
-            let sequencesCopy = JSON.parse(JSON.stringify(this.pairSequences));
+            let sequencesCopy = this.pairSequences.slice();
             for (let sequence of sequencesCopy) {
                 this.computeTransitiveElements(sequence);
             }
@@ -310,10 +334,10 @@ export class Main {
             })
             .then(() => {
                 if (this.hasDuplicate()) {
-                    console.warn("Finally there is duplicates. Fix it.");
-                } else {
-                    this.writeResults();
+                    // Filet de sécurité : avec des paires sans contradiction, cela ne doit jamais arriver.
+                    console.warn("Des éléments ont un score identique, l'ordre d'affichage des égalités est arbitraire.");
                 }
+                this.writeResults();
             })
     }
 
