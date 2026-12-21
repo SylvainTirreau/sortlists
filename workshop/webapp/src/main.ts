@@ -1,5 +1,3 @@
-import "./scss/main.scss";
-import "../node_modules/promise-polyfill/src/polyfill";
 import {Main as Header} from "./typescript/header/main";
 import {Main as Footer} from "./typescript/footer/main";
 import {Main as Home} from "./typescript/home/main";

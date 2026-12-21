@@ -22,9 +22,10 @@ npm install
 npm run build
 ```
 
-La commande compile le TypeScript et les feuilles de style (mode production) et
-régénère `dist/bundle.js` et `dist/main.css`. `dist/index.html` est un fichier
-statique : il n'est pas généré par webpack.
+La commande vérifie les types (tsc), compile le TypeScript en un bundle minifié
+(esbuild), compile les feuilles de style (sass, avec import sélectif de Bootstrap)
+et régénère `dist/bundle.js` et `dist/main.css`. `dist/index.html` est un fichier
+statique : il n'est pas généré par le build.
 
 `dist/` étant versionné dans le dépôt, reconstruire et committer le bundle après
 toute modification du `src/` :
