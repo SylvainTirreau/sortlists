@@ -316,9 +316,12 @@ body {
   }
 
 }
-// Aide : icône du bandeau et page d'aide
+// Aide : icône du bandeau (à droite, infobulle traduite au survol) et
+// page d'aide en calque fixe plein écran, panneau à hauteur plafonnée
+// par le viewport et défilement interne confiné.
 header {
   .header-help {
+    position: relative;
     background: none;
     border: none;
     margin-left: 1rem;
@@ -337,9 +340,52 @@ header {
       }
     }
   }
+
+  .header-help-tooltip {
+    display: none;
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    background-color: $background-incrusted;
+    color: rgba(255, 255, 255, 0.9);
+    padding: 0.3rem 0.7rem;
+    border-radius: 0.3rem;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    z-index: 10;
+  }
+
+  .header-help:hover .header-help-tooltip,
+  .header-help:focus-visible .header-help-tooltip {
+    display: inline-block;
+  }
 }
 
 #screen-help {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: rgba(0, 0, 0, 0.85);
+
+  .help-panel {
+    position: relative;
+    width: 100%;
+    max-width: 50rem;
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background-color: $background-hover1-color;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 1.5rem;
+  }
+
   .help-toc {
     margin-bottom: 1.5rem;
 
@@ -368,5 +414,21 @@ header {
   h4 {
     margin-top: 1.25rem;
     color: rgba(255, 255, 255, 0.85);
+  }
+
+  .inner-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 1.5rem;
+    cursor: pointer;
+
+    svg {
+      fill: rgba(255, 255, 255, 0.35);
+
+      &:hover {
+        fill: white;
+      }
+    }
   }
 }
