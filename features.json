@@ -1,0 +1,52 @@
+{
+  "app": "prioritizer",
+  "name": {"fr": "Prioritizer", "en": "Prioritizer", "es": "Prioritizer"},
+  "description": {
+    "fr": "Prioriser simplement : trier une liste d'éléments par comparaisons par paires, en utilisant par transitivité les réponses.",
+    "en": "Prioritize simply: sort a list of items by pairwise comparisons, using answers by transitivity.",
+    "es": "Priorizar de forma sencilla: ordenar una lista de elementos por comparaciones por pares, usando las respuestas por transitividad."
+  },
+  "features": [
+    {
+      "key": "prioritizer.sort",
+      "label": {"fr": "Trier une liste", "en": "Sort a list", "es": "Ordenar una lista"},
+      "tier": "free"
+    },
+    {
+      "key": "prioritizer.export_txt",
+      "label": {
+        "fr": "Sauvegarder le résultat en fichier texte",
+        "en": "Save the result as a text file",
+        "es": "Guardar el resultado en un archivo de texto"
+      },
+      "tier": "free"
+    },
+    {
+      "key": "prioritizer.save_list",
+      "label": {
+        "fr": "Sauvegarder ses listes sur son compte",
+        "en": "Save your lists on your account",
+        "es": "Guardar tus listas en tu cuenta"
+      },
+      "tier": "free_logged"
+    },
+    {
+      "key": "prioritizer.recompute",
+      "label": {
+        "fr": "Recalculer une liste sauvegardée après ajouts d'éléments",
+        "en": "Recompute a saved list after adding items",
+        "es": "Recalcular una lista guardada tras añadir elementos"
+      },
+      "tier": "free_logged"
+    },
+    {
+      "key": "prioritizer.cross_multi",
+      "label": {
+        "fr": "Croiser plusieurs listes pour un tri multi-critères",
+        "en": "Cross several lists for a multi-criteria sort",
+        "es": "Cruzar varias listas para una ordenación multicriterio"
+      },
+      "tier": "paid"
+    }
+  ]
+}
