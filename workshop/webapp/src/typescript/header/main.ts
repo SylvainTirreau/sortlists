@@ -1,5 +1,4 @@
 import {elements as headerElements} from "./dom";
-import {loadTexts, setPageLanguage} from "../lang/main";
 import {showScreen} from "../commons/utils";
 import {Main as Modal} from "../modal/main";
 
@@ -7,7 +6,6 @@ export class Main {
     validationResult: boolean;
 
     constructor() {
-        this.eventListenerLanguageSelector();
         this.eventListenerSiteName();
     }
 
@@ -30,13 +28,6 @@ export class Main {
                     showScreen('home');
                 }
             }
-        })
-    }
-
-    eventListenerLanguageSelector() {
-        headerElements.languageSelector.addEventListener('change', function () {
-            setPageLanguage((<HTMLSelectElement>this).value);
-            loadTexts((<HTMLSelectElement>this).value);
         })
     }
 }

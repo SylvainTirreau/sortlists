@@ -3,7 +3,7 @@ import {Main as Footer} from "./typescript/footer/main";
 import {Main as Home} from "./typescript/home/main";
 import {Main as Changelog} from "./typescript/changelog/main";
 import {Main as Contact} from "./typescript/contact/main";
-import {loadTexts, setPageLanguage, localesMapping} from "./typescript/lang/main";
+import {loadTexts, setPageLanguage} from "./typescript/lang/main";
 
 window.addEventListener("DOMContentLoaded", (event) => {
     let app = new Main();
@@ -25,7 +25,6 @@ class Main {
     contact: any;
     header: any;
     footer: any;
-    userLanguage: any;
 
     constructor() {
         this.header = new Header();
@@ -33,12 +32,12 @@ class Main {
         this.home = new Home();
         this.changelog = new Changelog();
         this.contact = new Contact();
-        let tmpLanguage = navigator['userLanguage'] || window.navigator.language;
-        this.userLanguage = tmpLanguage.split('-')[0];
     }
 
     start() {
-        (Object.keys(localesMapping).indexOf(this.userLanguage) != -1) ? setPageLanguage(this.userLanguage) : setPageLanguage();
+        // La langue vient du cookie du portail, puis du navigateur,
+        // puis du français : logique centralisée dans lang/main.ts.
+        setPageLanguage();
         loadTexts();
     }
 }
