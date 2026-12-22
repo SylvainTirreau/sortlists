@@ -9,17 +9,26 @@ export const localesMapping: {[index:string]: any} = {
 }
 
 /*
- * Langue courante : cookie « language » du portail (posé par le
- * sélecteur de la barre de navigation, partagé par toutes les applis
- * du domaine outils.tirreau.fr), puis langue du navigateur, puis
- * français. L'ancien sélecteur de l'en-tête a disparu au profit de
- * celui du portail (SDK /static/portal/portal.js).
+ * Langue courante, de la plus fiable à la moins fiable :
+ * 1. le cookie « language » du portail (posé par le sélecteur de la
+ *    barre de navigation, partagé par toutes les applis du domaine
+ *    outils.tirreau.fr) : le choix explicite du visiteur gagne ;
+ * 2. la langue déclarée par la page (attribut data-lang de <html>) :
+ *    les copies par langue de l'appli (/prioritizer/, /prioritizer/en/,
+ *    /prioritizer/es/) désignent leur langue aux crawlers, qui n'ont
+ *    pas de cookie ;
+ * 3. la langue du navigateur ;
+ * 4. le français.
  */
 export const currentLanguage = (): string => {
     const cookie = document.cookie.match(/(?:^|;\s*)language=([^;]+)/);
     const fromCookie = cookie ? decodeURIComponent(cookie[1]) : null;
     if (fromCookie && localesMapping[fromCookie] !== undefined) {
         return fromCookie;
+    }
+    const page = document.documentElement.dataset.lang;
+    if (page && localesMapping[page] !== undefined) {
+        return page;
     }
     const browser = (navigator.language || "fr").slice(0, 2);
     return localesMapping[browser] !== undefined ? browser : "fr";
