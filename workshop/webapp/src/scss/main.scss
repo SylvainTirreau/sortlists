@@ -383,11 +383,19 @@ header {
     padding: 1rem;
   }
 
-  .help-panel {
+  // Le dialog encadre le panneau sans défiler : la croix y est
+  // positionnée, elle reste au coin quelle que soit la position de
+  // défilement du panneau.
+  .help-dialog {
     position: relative;
     width: 100%;
     max-width: 50rem;
     max-height: 100%;
+    display: flex;
+  }
+
+  .help-panel {
+    flex: 1;
     overflow-y: auto;
     overscroll-behavior: contain;
     background-color: $background-hover1-color;
