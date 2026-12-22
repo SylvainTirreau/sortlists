@@ -15,6 +15,15 @@
 @import "bootstrap/scss/utilities";
 @import "bootstrap/scss/utilities/api";
 
+// Largeur unifiée avec le portail : la barre de navigation du portail
+// (.portal-nav) plafonne à 60rem (960px), Bootstrap élargit .container
+// à 1140px (xl) puis 1320px (xxl). Le plafonnement à 60rem aligne le
+// contenu de l'appli sur le portail ; en dessous de 60rem le container
+// reste fluide, donc le responsive est inchangé.
+.container {
+  max-width: 60rem;
+}
+
 body {
   background-color: $background-color;
   color: $main-font-color;
