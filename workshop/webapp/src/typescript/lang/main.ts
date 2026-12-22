@@ -43,4 +43,10 @@ export const loadTexts = (lang: string = currentLanguage()) => {
     Array.from(elements).forEach(function (element) {
         element.innerHTML = localesMapping[lang][element.id.split('i18n-')[1]];
     });
+    // Le bouton d'aide du bandeau ne porte pas de span prtz-i18n : son
+    // libellé d'accessibilité suit la langue courante.
+    const helpButton = document.getElementById('btn-help');
+    if (helpButton) {
+        helpButton.setAttribute('aria-label', localesMapping[lang]['help']);
+    }
 }

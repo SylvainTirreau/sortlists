@@ -7,6 +7,7 @@ export class Main {
 
     constructor() {
         this.eventListenerSiteName();
+        this.eventListenerHelpButton();
     }
 
     async askConfirmation(headerThis: any) {
@@ -28,6 +29,12 @@ export class Main {
                     showScreen('home');
                 }
             }
+        })
+    }
+
+    eventListenerHelpButton() {
+        headerElements.helpButton.addEventListener('click', () => {
+            showScreen('help');
         })
     }
 }

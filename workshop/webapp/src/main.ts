@@ -3,6 +3,7 @@ import {Main as Footer} from "./typescript/footer/main";
 import {Main as Home} from "./typescript/home/main";
 import {Main as Changelog} from "./typescript/changelog/main";
 import {Main as Contact} from "./typescript/contact/main";
+import {Main as Help} from "./typescript/help/main";
 import {loadTexts, setPageLanguage} from "./typescript/lang/main";
 
 window.addEventListener("DOMContentLoaded", (event) => {
@@ -23,6 +24,7 @@ class Main {
     home: any;
     changelog: any;
     contact: any;
+    help: any;
     header: any;
     footer: any;
 
@@ -32,6 +34,7 @@ class Main {
         this.home = new Home();
         this.changelog = new Changelog();
         this.contact = new Contact();
+        this.help = new Help();
     }
 
     start() {

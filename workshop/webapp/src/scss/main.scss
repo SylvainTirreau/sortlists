@@ -316,3 +316,57 @@ body {
   }
 
 }
+// Aide : icône du bandeau et page d'aide
+header {
+  .header-help {
+    background: none;
+    border: none;
+    margin-left: 1rem;
+    padding: 0;
+    cursor: pointer;
+
+    svg {
+      width: 1.35rem;
+      height: auto;
+      stroke: rgba(255, 255, 255, 0.5);
+    }
+
+    &:hover {
+      svg {
+        stroke: rgba(255, 255, 255, 0.9);
+      }
+    }
+  }
+}
+
+#screen-help {
+  .help-toc {
+    margin-bottom: 1.5rem;
+
+    > span {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    a {
+      display: block;
+      color: $primary;
+      text-decoration: none;
+      padding-left: 1rem;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  h3 {
+    margin-top: 1.75rem;
+  }
+
+  h4 {
+    margin-top: 1.25rem;
+    color: rgba(255, 255, 255, 0.85);
+  }
+}
