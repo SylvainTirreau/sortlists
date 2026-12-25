@@ -1,5 +1,5 @@
 @charset "utf-8";
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap');
+// Police : la pile systeme du domaine (plus d'import tiers).
 @import "_settings.scss";
 // Bootstrap : seules les composantes réellement utilisées sont importées
 // (base, typographie, grille, boutons, utilitaires) au lieu du bootstrap complet.
@@ -27,7 +27,7 @@
 body {
   background-color: $background-color;
   color: $main-font-color;
-  font-family: "Montserrat", sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   min-height: 100vh;
   max-height: 100vh;
   overflow-y: scroll;
@@ -248,7 +248,7 @@ body {
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      background-color: #F5F5F5;
+      background-color: #F6F7F9;
       @include media-breakpoint-up(md) {
         width: 25%;
         height: 25%;
